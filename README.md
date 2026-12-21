@@ -49,3 +49,8 @@ Folders: `<system>_master`, `<system>_split_by_ri_function_count`, `<system>_thi
 Correctness: all RI-RS regtests pass; regtest `QS/regtest-kp-hfx-ri-rs/02_RIRS_PBE0_Si_UKS_GAPW_forces_stress.inp`
 (4 MPI ranks) gives E = -7.827075703250 Ha for every forced combination of G and atom parts tested
 (G = 1, 4 with one atom part; G = 2, 4 with two atom parts).
+
+`pr1_row_screening/row_mask_timing/`: the per-row screening with a copy of the shell norms (`shell_norms.out`, first
+version of the pull request) and with one bit per shell pair and row (`row_bit_mask.out`, suggestion of the review),
+RbCl as in `rbcl_timing/`, 16 MPI ranks x 1 thread, both runs at the same time on one Noctua 2 login node: block loop
+308.0 s and 304.9 s, same energy.
