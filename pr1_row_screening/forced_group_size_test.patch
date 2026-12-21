@@ -1,0 +1,33 @@
+--- a/src/ri_rs/ri_rs_kp_compute_d_lP_analytic.F	2026-12-21 14:05:32.906857028 +0100
++++ b/src/ri_rs/ri_rs_kp_compute_d_lP_analytic.F	2026-12-21 14:06:49.563470296 +0100
+@@ -2356,6 +2356,8 @@
+       INTEGER                                            :: chunk_rows, first, il, last, max_rows, &
+                                                             n_l, n_trial, num_pe, output_rows, t
+       INTEGER, ALLOCATABLE                               :: trial_row_bounds(:)
++      INTEGER :: forced_G, forced_stat
++      CHARACTER(LEN=32) :: forced_env
+       REAL(dp)                                           :: cost_of_all_rows, cost_up_to_row, &
+                                                             gather_GB, rank_GB, reduction_GB, &
+                                                             row_bytes, scratch_GB
+@@ -2366,8 +2368,12 @@
+       row_bytes = real_bytes*REAL(ri_rs_kp%n_RI, dp)*n_folded
+       cost_of_all_rows = SUM(estimated_cost_of_row)
+       peak_GB = HUGE(1.0_dp)
++      forced_G = 0
++      CALL GET_ENVIRONMENT_VARIABLE("CP2K_DLP_GROUP_SIZE", forced_env, STATUS=forced_stat)
++      IF (forced_stat == 0) READ (forced_env, *) forced_G
+       DO n_trial = 1, num_pe
+          IF (MODULO(num_pe, n_trial) /= 0) CYCLE
++         IF (forced_G > 0 .AND. n_trial /= forced_G) CYCLE
+          ! The rank at position t - 1 ends at the first row where the cost up to the row reaches t/n_trial of the
+          ! cost of all rows
+          ALLOCATE (trial_row_bounds(0:n_trial))
+@@ -2408,7 +2414,7 @@
+          ELSE
+             DEALLOCATE (trial_row_bounds)
+          END IF
+-         IF (rank_GB <= budget_GB) RETURN
++         IF (rank_GB <= budget_GB .OR. forced_G > 0) RETURN
+       END DO
+ 
+    END SUBROUTINE rank_group_size_and_grid_rows_per_rank
