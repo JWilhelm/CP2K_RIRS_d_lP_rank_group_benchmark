@@ -32,3 +32,20 @@ the pull requests). `master_*` = current CP2K master, `pr_*` = this pull request
 `rbcl_timing/`: run time of d_lP, RbCl (rock salt) with the QZ basis for RPA (`BASIS_QZ_RPA`), G₀W₀, `11x11x11` k-points,
 12 MPI ranks x 1 thread, G = 1, both runs at the same time on one Noctua 2 login node: current master 575.8 s, pull
 request 609.6 s ("d_lP completed analytic integration"). The SCF restart file (`RESTART.kp`) is not included.
+
+## `pr2_ri_atoms/`: RI atoms split over the ranks of a rank group (second commit)
+
+G₀W₀ with the QZ basis for RPA, Al₂O₃ (R-3c) and Si₃N₄ (P6₃/m), Otus, 2 nodes, 48 MPI ranks x 8 threads, G = 6 in all
+runs (same memory per rank). Each run stops after 3 % of the unique d_lP blocks (test-only stop, not in the pull request).
+The current master prints the time of rank 0 (all ranks of a group do the same blocks); the other runs print the time of
+every rank (`d_lP RANKTIME`) and of the slowest rank. The SCF restart files (`RESTART.kp`) are not included.
+
+| System | current master | split by number of RI functions (earlier version, not in the pull request) | pull request (atom parts picked) |
+|---|---|---|---|
+| Si₃N₄ | 1369.6 s | 1540.3 s | 1252.5 s (2), ranks 1166.7-1252.5 s |
+| Al₂O₃ | 2955.2 s | 2641.6 s | 3045.2 s (1), ranks 2741.8-3045.2 s |
+
+Folders: `<system>_master`, `<system>_split_by_ri_function_count`, `<system>_this_pull_request`.
+Correctness: all RI-RS regtests pass; regtest `QS/regtest-kp-hfx-ri-rs/02_RIRS_PBE0_Si_UKS_GAPW_forces_stress.inp`
+(4 MPI ranks) gives E = -7.827075703250 Ha for every forced combination of G and atom parts tested
+(G = 1, 4 with one atom part; G = 2, 4 with two atom parts).
