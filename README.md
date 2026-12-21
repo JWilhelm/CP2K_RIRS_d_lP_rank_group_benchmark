@@ -28,3 +28,7 @@ the pull requests). `master_*` = current CP2K master, `pr_*` = this pull request
 | 1e-4 | pull request | 4 | -7.827085669368 | -932.1774 |
 | 1e-8 | current master | 1, 4 | -7.827085598148 | -931.2070 |
 | 1e-8 | pull request | 1, 4 | -7.827085598148 | -931.2070 |
+
+`rbcl_timing/`: run time of d_lP, RbCl (rock salt) with the QZ basis for RPA (`BASIS_QZ_RPA`), G₀W₀, `11x11x11` k-points,
+12 MPI ranks x 1 thread, G = 1, both runs at the same time on one Noctua 2 login node: current master 575.8 s, pull
+request 609.6 s ("d_lP completed analytic integration"). The SCF restart file (`RESTART.kp`) is not included.
